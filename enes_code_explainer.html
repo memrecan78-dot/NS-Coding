@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — by Enes</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f6f8fa; color: #1a2030; padding: 32px 24px; }
+
+h1 { font-size: 26px; font-weight: 700; color: #1E3A5F; margin-bottom: 6px; }
+.subtitle { font-size: 14px; color: #8b949e; margin-bottom: 36px; }
+
+/* Section headers */
+.section { margin-bottom: 40px; }
+.section-title {
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: #fff; background: #1E3A5F;
+  padding: 6px 14px; border-radius: 6px; display: inline-block; margin-bottom: 16px;
+}
+
+/* Code + explanation side by side */
+.code-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border: 1.5px solid #d0d8e8; border-radius: 10px; overflow: hidden;
+  margin-bottom: 12px; background: #fff;
+}
+.code-cell {
+  background: #0d1117; padding: 14px 18px;
+  font-family: 'Courier New', monospace; font-size: 13px;
+  color: #e6edf3; line-height: 1.7; border-right: 1.5px solid #21262d;
+}
+.explain-cell {
+  padding: 14px 18px; background: #fff;
+  font-size: 13px; color: #2a3a50; line-height: 1.7;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.explain-cell .plain { font-size: 14px; font-weight: 500; color: #1E3A5F; margin-bottom: 6px; }
+.explain-cell .detail { font-size: 12.5px; color: #4a5a70; }
+
+/* Highlight colours for code tokens */
+.kw  { color: #ff7b72; }   /* keyword: def, for, if, return */
+.fn  { color: #d2a8ff; }   /* function name */
+.num { color: #79c0ff; }   /* numbers */
+.str { color: #a5d6ff; }   /* strings */
+.cmt { color: #8b949e; font-style: italic; } /* comments */
+.var { color: #ffa657; }   /* variable names */
+.op  { color: #79c0ff; }   /* operators */
+
+/* Concept pill */
+.pill {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; margin-bottom: 6px;
+}
+.pill-loop    { background: #fff3cd; color: #8a5a00; }
+.pill-physics { background: #d0f0e0; color: #1a5c38; }
+.pill-list    { background: #e0eaff; color: #1E3A5F; }
+.pill-stop    { background: #fde0d8; color: #8a2010; }
+.pill-color   { background: #f0e0ff; color: #5a1080; }
+.pill-graph   { background: #e0f4ff; color: #0a4a7a; }
+
+/* Color swatch row */
+.color-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.swatch { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #d0d8e8; border-radius: 8px; padding: 8px 12px; }
+.swatch-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+.swatch-info { font-size: 12px; }
+.swatch-hex  { font-family: monospace; font-size: 11px; color: #8b949e; }
+.swatch-name { font-weight: 600; font-size: 12px; }
+
+/* For loop diagram */
+.loop-diagram {
+  background: #fff; border: 1.5px solid #d0d8e8; border-radius: 10px;
+  padding: 20px; margin-bottom: 12px;
+}
+.loop-steps { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-top: 14px; }
+.loop-step {
+  background: #e8f0ff; border: 1.5px solid #2a78d6;
+  border-radius: 8px; padding: 8px 14px; font-size: 12px;
+  text-align: center; min-width: 90px;
+}
+.loop-step .si { font-size: 18px; font-weight: 700; color: #1E3A5F; }
+.loop-step .st { font-size: 11px; color: #4a5a80; }
+.loop-arrow { font-size: 20px; color: #2a78d6; padding: 0 6px; }
+.loop-etc   { font-size: 22px; color: #8b949e; padding: 0 6px; }
+
+/* Physics diagram */
+.physics-box {
+  background: #fff; border: 1.5px solid #d0d8e8; border-radius: 10px;
+  padding: 20px; margin-bottom: 12px; display: grid;
+  grid-template-columns: 1fr 1fr; gap: 20px;
+}
+.formula-card {
+  background: #f6f8fa; border-radius: 8px; padding: 14px 16px;
+  border-left: 4px solid #1E3A5F;
+}
+.formula-card.green { border-left-color: #1baf7a; }
+.formula-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8b949e; margin-bottom: 6px; }
+.formula-code  { font-family: monospace; font-size: 14px; color: #1E3A5F; margin-bottom: 8px; font-weight: 600; }
+.formula-plain { font-size: 12.5px; color: #4a5a70; line-height: 1.5; }
+.formula-analogy { font-size: 12px; color: #2a78d6; margin-top: 6px; font-style: italic; }
+
+/* Save location box */
+.save-box {
+  background: #fff; border: 1.5px solid #1baf7a; border-radius: 10px;
+  padding: 20px; display: flex; gap: 18px; align-items: flex-start;
+}
+.save-icon { font-size: 36px; flex-shrink: 0; }
+.save-content h3 { font-size: 15px; color: #1a5c38; margin-bottom: 8px; }
+.save-path {
+  font-family: monospace; background: #f0faf4; border: 1px solid #1baf7a;
+  padding: 8px 14px; border-radius: 6px; font-size: 13px; color: #1a5c38;
+  margin-bottom: 10px; display: inline-block;
+}
+.save-content p { font-size: 13px; color: #4a5a70; line-height: 1.6; }
+
+/* Graph section */
+.graph-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.graph-card { background: #fff; border: 1.5px solid #d0d8e8; border-radius: 10px; padding: 14px 16px; }
+.graph-card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #8b949e; margin-bottom: 8px; }
+.graph-code { font-family: monospace; font-size: 12px; background: #0d1117; color: #e6edf3; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; line-height: 1.6; }
+.graph-plain { font-size: 12.5px; color: #2a3a50; line-height: 1.5; }
+
+/* divider */
+hr { border: none; border-top: 1px solid #d0d8e8; margin: 32px 0; }
+
+@media (max-width: 700px) {
+  .code-row { grid-template-columns: 1fr; }
+  .code-cell { border-right: none; border-bottom: 1.5px solid #21262d; }
+  .physics-box { grid-template-columns: 1fr; }
+  .graph-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<h1>Python Code Explainer</h1>
+<p class="subtitle">For Enes — line by line, in plain English — projectile_motion.py</p>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 1: CONSTANTS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">① Constants — the fixed numbers Python always knows</div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="var">plt</span><br>
+      <span class="kw">import</span> math
+    </div>
+    <div class="explain-cell">
+      <div class="plain">📦 Loading two toolboxes</div>
+      <div class="detail"><strong>math</strong> gives us sin, cos, and other maths tools.<br>
+      <strong>matplotlib</strong> is the graph-drawing library — we nickname it <code>plt</code> so it's shorter to type.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="var">GRAVITY</span> <span class="op">=</span> <span class="num">9.81</span>
+      <span class="cmt">  # m/s² on Earth</span>
+    </div>
+    <div class="explain-cell">
+      <div class="plain">🌍 A constant — a number that never changes</div>
+      <div class="detail">On Earth, gravity pulls everything down at exactly <strong>9.81 metres per second, every second</strong>. We write it in CAPITALS so we know it's a fixed value, not a variable we change.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 2: SPLITTING SPEED -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">② Splitting the speed — cos and sin in plain English</div>
+
+  <div class="physics-box">
+    <div class="formula-card">
+      <div class="formula-title">Horizontal speed  →  how fast it moves FORWARD</div>
+      <div class="formula-code">speed_horizontal = initial_speed × cos(angle)</div>
+      <div class="formula-plain">cos gives us the <strong>side-to-side</strong> part of the speed. The flatter the angle, the more speed goes forward.</div>
+      <div class="formula-analogy">Think of it as: "how much of the push goes sideways?"</div>
+    </div>
+    <div class="formula-card green">
+      <div class="formula-title">Vertical speed  →  how fast it moves UPWARD</div>
+      <div class="formula-code">speed_vertical = initial_speed × sin(angle)</div>
+      <div class="formula-plain">sin gives us the <strong>up-down</strong> part of the speed. A steeper angle means more speed goes upward.</div>
+      <div class="formula-analogy">Think of it as: "how much of the push goes upward?"</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="var">angle_radians</span> <span class="op">=</span> math.<span class="fn">radians</span>(<span class="var">angle_degrees</span>)
+    </div>
+    <div class="explain-cell">
+      <div class="plain">🔄 Converting degrees to radians</div>
+      <div class="detail">Python's sin and cos only understand <strong>radians</strong>, not degrees. <code>math.radians()</code> converts — e.g. 45° becomes 0.785 radians. We don't need to know radians, just that Python needs this step.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="var">total_time</span> <span class="op">=</span> (<span class="num">2</span> <span class="op">*</span> <span class="var">speed_vertical</span>) <span class="op">/</span> <span class="var">GRAVITY</span>
+    </div>
+    <div class="explain-cell">
+      <div class="plain">⏱ How long is it in the air?</div>
+      <div class="detail">Physics tells us the total flight time is <strong>2 × upward speed ÷ gravity</strong>. The "2×" is because going up takes the same time as coming down — it's symmetrical.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 3: THE FOR LOOP -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">③ The for loop — Python doing the same calculation 200 times</div>
+
+  <div class="loop-diagram">
+    <div style="font-size:14px;font-weight:600;color:#1E3A5F;margin-bottom:6px;">What does <code>for i in range(201)</code> actually mean?</div>
+    <div style="font-size:13px;color:#4a5a70;margin-bottom:14px;">Python counts from 0 to 200 — that's 201 steps. Each step is a tiny moment in time. For each moment, it calculates where the missile is.</div>
+    <div class="loop-steps">
+      <div class="loop-step"><div class="si">i=0</div><div class="st">t = 0.0s<br>start</div></div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step"><div class="si">i=1</div><div class="st">t = 0.02s<br>tiny bit later</div></div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step"><div class="si">i=2</div><div class="st">t = 0.04s<br>a bit more</div></div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-etc">• • •</div>
+      <div class="loop-arrow">→</div>
+      <div class="loop-step" style="background:#e8ffe8;border-color:#1baf7a"><div class="si" style="color:#1a5c38">i=200</div><div class="st">t = total<br>landed!</div></div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="var">x_positions</span> <span class="op">=</span> []<br>
+      <span class="var">y_positions</span> <span class="op">=</span> []<br>
+      <span class="var">steps</span> <span class="op">=</span> <span class="num">200</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-list">Empty lists</span>
+      <div class="plain">📋 Creating two empty lists to collect results</div>
+      <div class="detail"><strong>[ ]</strong> means an empty list — like a blank spreadsheet. We'll add one x and one y value per time step. By the end, each list has 200+ numbers that draw the arc.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="var">steps</span> <span class="op">+</span> <span class="num">1</span>):
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-loop">For loop</span>
+      <div class="plain">🔁 Do everything below, 201 times</div>
+      <div class="detail"><code>range(201)</code> counts: 0, 1, 2, 3 ... 200. Each number is stored in <code>i</code>. The code inside runs once for every number — that's how we calculate 201 points along the path.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="var">t</span> <span class="op">=</span> (<span class="var">total_time</span> <span class="op">/</span> <span class="var">steps</span>) <span class="op">*</span> <span class="var">i</span>
+      <br><span class="cmt">&nbsp;&nbsp;&nbsp;&nbsp;# current time moment</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-loop">Inside loop</span>
+      <div class="plain">🕐 Calculate what time it is right now</div>
+      <div class="detail">We divide total flight time into 200 equal slices. When i=0, t=0 (just launched). When i=100, t = halfway through. When i=200, t = total time (landed). It's like cutting a pizza into 200 equal slices.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="var">x</span> <span class="op">=</span> <span class="var">speed_horizontal</span> <span class="op">*</span> <span class="var">t</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-physics">Physics</span>
+      <div class="plain">➡ How far forward has it gone?</div>
+      <div class="detail"><strong>Distance = Speed × Time</strong> — you learned this in school! Horizontal speed never changes (no force acts sideways), so we just multiply by how much time has passed.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="var">y</span> <span class="op">=</span> <span class="var">speed_vertical</span> <span class="op">*</span> <span class="var">t</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">-</span> <span class="num">0.5</span> <span class="op">*</span> <span class="var">GRAVITY</span> <span class="op">*</span> <span class="var">t</span> <span class="op">*</span> <span class="var">t</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-physics">Physics — KEY LINE</span>
+      <div class="plain">⬆ How high is it right now?</div>
+      <div class="detail">
+        Two parts fighting each other:<br>
+        <strong>speed_vertical × t</strong> → pushes it UP<br>
+        <strong>0.5 × 9.81 × t²</strong> → gravity pulls it DOWN<br>
+        At first the upward push wins. Later gravity wins. The <strong>t × t</strong> (t²) is why gravity gets stronger over time — it's accelerating.
+      </div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="var">y</span> <span class="op">&lt;</span> <span class="num">0</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">break</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-stop">Stop condition</span>
+      <div class="plain">🛑 Stop when it hits the ground</div>
+      <div class="detail">If y goes below zero, the missile is underground — which is impossible! <code>break</code> tells Python: <strong>"stop the loop immediately."</strong> This is how the program knows the missile has landed.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="var">x_positions</span>.<span class="fn">append</span>(<span class="var">x</span>)<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="var">y_positions</span>.<span class="fn">append</span>(<span class="var">y</span>)
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-list">List</span>
+      <div class="plain">📌 Add this point to our lists</div>
+      <div class="detail"><code>.append()</code> means "add to the end of the list." After 200 loops, <code>x_positions</code> has 200 numbers like [0, 0.5, 1.0, 1.5...] and <code>y_positions</code> has [0, 2.1, 3.8, 4.9...]. Together they draw the arc.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      &nbsp;&nbsp;<span class="kw">return</span> <span class="var">x_positions</span>, <span class="var">y_positions</span>
+    </div>
+    <div class="explain-cell">
+      <div class="plain">📤 Send the results back</div>
+      <div class="detail"><code>return</code> hands the two lists back to whoever called this function. The graph section will use these lists to draw the curve on screen.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 4: GRAPH — COLOURS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">④ The graph — what are those colour codes?</div>
+
+  <div class="code-row" style="margin-bottom:16px">
+    <div class="code-cell">
+      <span class="var">colors</span> <span class="op">=</span> [<br>
+      &nbsp;&nbsp;<span class="str">'#eb6834'</span>,&nbsp;
+      <span class="str">'#eda100'</span>,<br>
+      &nbsp;&nbsp;<span class="str">'#2a78d6'</span>,&nbsp;
+      <span class="str">'#1baf7a'</span>,<br>
+      &nbsp;&nbsp;<span class="str">'#9085e9'</span><br>
+      ]
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-color">Hex colour codes</span>
+      <div class="plain">🎨 Every colour on a screen is made of Red + Green + Blue</div>
+      <div class="detail">The <strong>#</strong> symbol means "hex colour code." The 6 characters after it are three pairs: first two = Red, middle two = Green, last two = Blue. Each pair goes from 00 (none) to ff (full).<br><br>
+      Example: <strong>#eb6834</strong> = lots of red (eb) + some green (68) + a little blue (34) = orange.</div>
+    </div>
+  </div>
+
+  <div class="color-row">
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#eb6834"></div>
+      <div class="swatch-info"><div class="swatch-name">15° arc</div><div class="swatch-hex">#eb6834 — orange-red</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#eda100"></div>
+      <div class="swatch-info"><div class="swatch-name">30° arc</div><div class="swatch-hex">#eda100 — amber</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#2a78d6"></div>
+      <div class="swatch-info"><div class="swatch-name">45° arc (bold)</div><div class="swatch-hex">#2a78d6 — blue</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#1baf7a"></div>
+      <div class="swatch-info"><div class="swatch-name">60° arc</div><div class="swatch-hex">#1baf7a — green</div></div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#9085e9"></div>
+      <div class="swatch-info"><div class="swatch-name">75° arc</div><div class="swatch-hex">#9085e9 — purple</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 5: GRAPH COMMANDS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">⑤ The graph commands — what each plt. line does</div>
+
+  <div class="graph-row">
+    <div class="graph-card">
+      <div class="graph-card-title">Create the canvas</div>
+      <div class="graph-code">plt.figure(<br>&nbsp;figsize=(10, 6)<br>)</div>
+      <div class="graph-plain">Creates a blank graph that is <strong>10 inches wide, 6 inches tall</strong>. Like opening a blank page to draw on.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-card-title">Add a title</div>
+      <div class="graph-code">plt.title(<br>&nbsp;"Projectile Motion",<br>&nbsp;fontsize=14<br>)</div>
+      <div class="graph-plain">Puts a heading at the top of the graph. <code>fontsize=14</code> sets how big the text is.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-card-title">Draw one arc</div>
+      <div class="graph-code">plt.plot(<br>&nbsp;x, y,<br>&nbsp;color=colors[i],<br>&nbsp;linewidth=3<br>)</div>
+      <div class="graph-plain">Draws a line using the x and y lists. <code>linewidth=3</code> makes the 45° line thicker so it stands out.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-card-title">Label the axes</div>
+      <div class="graph-code">plt.xlabel(<br>&nbsp;"Distance (m)"<br>)<br>plt.ylabel(<br>&nbsp;"Height (m)"<br>)</div>
+      <div class="graph-plain">Adds labels to the bottom (x-axis) and left side (y-axis) so we know what the numbers mean.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-card-title">Add the legend</div>
+      <div class="graph-code">plt.legend(<br>&nbsp;fontsize=10<br>)</div>
+      <div class="graph-plain">Adds the colour key in the corner — so we know which coloured line is which angle.</div>
+    </div>
+    <div class="graph-card">
+      <div class="graph-card-title">Add grid lines</div>
+      <div class="graph-code">plt.grid(<br>&nbsp;True,<br>&nbsp;alpha=0.3<br>)</div>
+      <div class="graph-plain">Draws faint grid lines behind the arcs. <code>alpha=0.3</code> means 30% visible — so they're light, not distracting.</div>
+    </div>
+  </div>
+
+  <div class="code-row">
+    <div class="code-cell">
+      <span class="kw">for</span> <span class="var">i</span>, <span class="var">a</span> <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="var">angles_to_compare</span>):<br>
+      &nbsp;&nbsp;<span class="var">linewidth</span> <span class="op">=</span> <span class="num">3</span> <span class="kw">if</span> <span class="var">a</span> <span class="op">==</span> <span class="num">45</span> <span class="kw">else</span> <span class="num">1.5</span><br>
+      &nbsp;&nbsp;<span class="var">linestyle</span> <span class="op">=</span> <span class="str">'-'</span> <span class="kw">if</span> <span class="var">a</span> <span class="op">==</span> <span class="num">45</span> <span class="kw">else</span> <span class="str">'--'</span>
+    </div>
+    <div class="explain-cell">
+      <span class="pill pill-loop">Loop + condition</span>
+      <div class="plain">🔁 Draw 5 arcs, but make 45° special</div>
+      <div class="detail"><code>enumerate</code> gives us both the index (i=0,1,2…) and the value (a=15,30,45…) at the same time — so we can use <code>colors[i]</code> to pick the right colour for each angle.<br><br>
+      The <code>if a == 45 else</code> is a one-line way of saying: <em>"if this angle is 45, use 3, otherwise use 1.5."</em> This makes the 45° line bold and solid, all others thin and dashed.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SECTION 6: WHERE IS THE FILE SAVED? -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-title">⑥ Where does the graph image get saved?</div>
+
+  <div class="save-box">
+    <div class="save-icon">💾</div>
+    <div class="save-content">
+      <h3>The file is saved in the same folder where you run the Python script</h3>
+      <div class="save-path">trajectory_graph.png</div>
+      <p>
+        Because the code says <code>plt.savefig("trajectory_graph.png")</code> with no folder path, Python saves it in the <strong>current working directory</strong> — which is wherever you ran the script from.<br><br>
+        <strong>On Windows:</strong> If you opened the terminal in <code>C:\Users\Enes\Desktop</code> and ran the script there, the file appears on the Desktop as <code>trajectory_graph.png</code>.<br><br>
+        <strong>How to check:</strong> After running, the terminal prints <em>"[Graph saved as trajectory_graph.png]"</em> — just look in that same folder.<br><br>
+        <strong>dpi=150</strong> means the image is saved at 150 dots per inch — good quality for printing or putting on a PowerPoint slide.
+      </p>
+    </div>
+  </div>
+</div>
+
+<hr>
+<p style="text-align:center;font-size:12px;color:#8b949e;padding-bottom:20px;">
+  projectile_motion.py — Code explainer for Enes &nbsp;|&nbsp; SST Phase 2 STEAM Challenge &nbsp;|&nbsp; August 2026
+</p>
+
+</body>
+</html>
